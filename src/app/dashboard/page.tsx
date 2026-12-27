@@ -58,6 +58,7 @@ export default function FocalDashboardPage({
           <Select
             value={selectedClass}
             onValueChange={(val) => {
+              if (!val) return;
               setSelectedClass(val);
               setSelectedStream("ALL");
             }}
@@ -78,7 +79,9 @@ export default function FocalDashboardPage({
           <Select
             value={selectedStream}
             disabled={selectedClass === "ALL"}
-            onValueChange={setSelectedStream}
+            onValueChange={(val) => {
+              if (val) setSelectedStream(val);
+            }}
           >
             <SelectTrigger className="w-36" aria-label="Filter by stream">
               <SelectValue placeholder="All streams" />
@@ -149,9 +152,11 @@ export default function FocalDashboardPage({
               />
               <Select
                 value={statusFilter}
-                onValueChange={(v) =>
-                  setStatusFilter(v as "all" | "pending" | "ready")
-                }
+                onValueChange={(v) => {
+                  if (v === "all" || v === "pending" || v === "ready") {
+                    setStatusFilter(v);
+                  }
+                }}
               >
                 <SelectTrigger className="w-32">
                   <SelectValue />
@@ -200,7 +205,7 @@ export default function FocalDashboardPage({
                 href="/focal/print-reports"
                 className="rounded-lg border px-3 py-2 hover:bg-muted/50"
               >
-                Batch & Individual Print Reports
+                Batch &amp; Individual Print Reports
               </Link>
               <Link
                 href="/focal"
