@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Trash2,
 } from "lucide-react";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -28,8 +27,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import HeaderFocal from "@/components/focal/header/HeaderFocal";
-import SidebarFocal from "@/components/focal/sidebar/SidebarFocal";
 
 type AssetUploadState = {
   file: File | null;
@@ -41,7 +38,6 @@ export default function SchoolSettingsPage() {
 
   // School Identity
   const [schoolName, setSchoolName] = useState("Mater Dolorosa High School");
-  const [emisCode, setEmisCode] = useState("01234");
   const [region, setRegion] = useState("Hhohho");
   const [schoolType, setSchoolType] = useState("high");
   const [phone, setPhone] = useState("+268 2404 0000");
@@ -171,18 +167,6 @@ export default function SchoolSettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="emisCode" className="text-sm font-medium">
-                School / EMIS Code
-              </label>
-              <Input
-                id="emisCode"
-                className="font-mono"
-                value={emisCode}
-                onChange={(e) => setEmisCode(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
               <label htmlFor="region" className="text-sm font-medium">
                 Region
               </label>
@@ -271,7 +255,7 @@ export default function SchoolSettingsPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="sm:col-span-2 space-y-1.5">
               <label htmlFor="headteacherName" className="text-sm font-medium">
                 Headteacher / Principal Name
               </label>
