@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import React, { useActionState, useState } from "react";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,33 +19,45 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import Navbar from "@/components/Navbar";
-import { Card } from "@/components/ui/card";
+import { registerSchoolAction } from "@/app/actions/schools";
+import type { RegisterSchoolState } from "@/lib/validations/schools";
+
+const initialState: RegisterSchoolState = {};
+
+const REGIONS = [
+  { label: "Hhohho", value: "hhohho" },
+  { label: "Manzini", value: "manzini" },
+  { label: "Shiselweni", value: "shiselweni" },
+  { label: "Lubombo", value: "lubombo" },
+];
+
+const SCHOOL_TYPES = [
+  { label: "Primary", value: "primary" },
+  { label: "Secondary", value: "secondary" },
+  { label: "High", value: "high" },
+];
 
 export default function RegisterSchoolPage() {
-  const [submitted, setSubmitted] = useState(false);
-
+  const [state, formAction, isPending] = useActionState(
+    registerSchoolAction,
+    initialState,
+  );
+  const [resetKey, setResetKey] = useState(0);
   const [schoolName, setSchoolName] = useState("");
-  const [region, setRegion] = useState("");
-  const [schoolType, setSchoolType] = useState("");
-  const [adminFullName, setAdminFullName] = useState("");
-  const [adminEmail, setAdminEmail] = useState("");
+  const [region, setRegion] = useState("hhohho");
+  const [schoolType, setSchoolType] = useState("high");
+  const [focalTeacherFullName, setFocalTeacherFullName] = useState("");
+  const [focalTeacherEmail, setFocalTeacherEmail] = useState("");
+  const [focalTeacherPhone, setFocalTeacherPhone] = useState("");
 
-  const regions = [
-    { label: "Hhohho", value: "hhohho" },
-    { label: "Manzini", value: "manzini" },
-    { label: "Shiselweni", value: "shiselweni" },
-    { label: "Lubombo", value: "lubombo" },
-  ];
-  const schoolTypes = [
-    { label: "Primary", value: "primary" },
-    { label: "Secondary", value: "secondary" },
-    { label: "High", value: "high" },
-  ];
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Hook up Zod validation + Server Action / API call here
-    setSubmitted(true);
+  const handleReset = () => {
+    setSchoolName("");
+    setRegion("hhohho");
+    setSchoolType("high");
+    setFocalTeacherFullName("");
+    setFocalTeacherEmail("");
+    setFocalTeacherPhone("");
+    setResetKey((previousKey) => previousKey + 1);
   };
 
   return (
@@ -54,7 +65,7 @@ export default function RegisterSchoolPage() {
       <Navbar />
 
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        {submitted ? (
+        {state.submitted ? (
           <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-8 text-center shadow-md space-y-4">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
               <Clock className="h-6 w-6" />
@@ -68,16 +79,18 @@ export default function RegisterSchoolPage() {
             <p className="text-sm text-muted-foreground">
               Your school registration is awaiting approval. Once approved,{" "}
               <span className="font-medium text-foreground">
-                {adminFullName || "the focal teacher"}
+                {state.focalTeacherFullName ||
+                  focalTeacherFullName ||
+                  "the focal teacher"}
               </span>{" "}
               will receive details at{" "}
               <span className="font-mono text-foreground">
-                {adminEmail || "their email"}
+                {state.focalTeacherEmail || focalTeacherEmail || "their email"}
               </span>{" "}
               to manage school settings and assignments.
             </p>
             <div className="pt-2">
-              <Button variant="outline" onClick={() => setSubmitted(false)}>
+              <Button variant="outline" onClick={handleReset}>
                 Register Another School
               </Button>
             </div>
@@ -98,53 +111,84 @@ export default function RegisterSchoolPage() {
                 </p>
               </div>
 
-              <form className="w-full max-w-xl">
+              {state.error && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-destructive/50 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+                >
+                  {state.error}
+                </div>
+              )}
+
+              <form
+                key={resetKey}
+                action={formAction}
+                className="w-full max-w-xl"
+              >
+                <input type="hidden" name="region" value={region} />
+                <input type="hidden" name="schoolType" value={schoolType} />
+
                 <FieldGroup>
                   <Field>
                     <FieldLabel htmlFor="schoolName">School Name</FieldLabel>
                     <Input
                       id="schoolName"
+                      name="schoolName"
                       type="text"
                       placeholder="Enter school name"
+                      value={schoolName}
+                      onChange={(event) => setSchoolName(event.target.value)}
                       required
                     />
+                    {state.fieldErrors?.schoolName && (
+                      <p className="text-xs text-destructive">
+                        {state.fieldErrors.schoolName}
+                      </p>
+                    )}
                   </Field>
 
                   <div className="grid grid-cols-2 gap-4">
                     <Field>
                       <FieldLabel htmlFor="region">Region</FieldLabel>
-                      <Select items={regions} defaultValue="hhohho">
+                      <Select
+                        items={REGIONS}
+                        value={region}
+                        onValueChange={(value) => {
+                          if (value) setRegion(value);
+                        }}
+                      >
                         <SelectTrigger id="region">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectGroup>
-                            {regions.map((region) => (
-                              <SelectItem
-                                key={region.value}
-                                value={region.value}
-                              >
-                                {region.label}
+                            {REGIONS.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
                               </SelectItem>
                             ))}
                           </SelectGroup>
                         </SelectContent>
                       </Select>
                     </Field>
+
                     <Field>
                       <FieldLabel htmlFor="schoolType">School Type</FieldLabel>
-                      <Select items={schoolTypes} defaultValue="high">
+                      <Select
+                        items={SCHOOL_TYPES}
+                        value={schoolType}
+                        onValueChange={(value) => {
+                          if (value) setSchoolType(value);
+                        }}
+                      >
                         <SelectTrigger id="schoolType">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectGroup>
-                            {schoolTypes.map((schoolType) => (
-                              <SelectItem
-                                key={schoolType.value}
-                                value={schoolType.value}
-                              >
-                                {schoolType.label}
+                            {SCHOOL_TYPES.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
                               </SelectItem>
                             ))}
                           </SelectGroup>
@@ -152,49 +196,90 @@ export default function RegisterSchoolPage() {
                       </Select>
                     </Field>
                   </div>
+
                   <h3 className="text-xl font-bold tracking-tight mt-8">
                     School Administrator (Focal Teacher)
                   </h3>
                   <p className="text-sm text-muted-foreground -mt-4">
                     Oversees all school settings, staff and assignments.
                   </p>
+
                   <Field>
-                    <FieldLabel htmlFor="form-address">
-                      Admin Full Name
+                    <FieldLabel htmlFor="focalTeacherFullName">
+                      Focal Teacher Full Name
                     </FieldLabel>
                     <Input
-                      id="form-address"
+                      id="focalTeacherFullName"
+                      name="focalTeacherFullName"
                       type="text"
                       placeholder="Buhle Zondi"
+                      value={focalTeacherFullName}
+                      onChange={(event) =>
+                        setFocalTeacherFullName(event.target.value)
+                      }
+                      required
                     />
+                    {state.fieldErrors?.focalTeacherFullName && (
+                      <p className="text-xs text-destructive">
+                        {state.fieldErrors.focalTeacherFullName}
+                      </p>
+                    )}
                   </Field>
+
                   <Field>
-                    <FieldLabel htmlFor="form-email">Admin Email</FieldLabel>
+                    <FieldLabel htmlFor="focalTeacherEmail">
+                      Focal Teacher Email
+                    </FieldLabel>
                     <Input
-                      id="form-email"
+                      id="focalTeacherEmail"
+                      name="focalTeacherEmail"
                       type="email"
                       placeholder="focal.teacher@school.com"
+                      value={focalTeacherEmail}
+                      onChange={(event) =>
+                        setFocalTeacherEmail(event.target.value)
+                      }
+                      required
                     />
                     <FieldDescription>
                       We&apos;ll never share your email with anyone.
                     </FieldDescription>
+                    {state.fieldErrors?.focalTeacherEmail && (
+                      <p className="text-xs text-destructive">
+                        {state.fieldErrors.focalTeacherEmail}
+                      </p>
+                    )}
                   </Field>
+
                   <Field>
-                    <FieldLabel htmlFor="form-phone">Admin Phone</FieldLabel>
+                    <FieldLabel htmlFor="focalTeacherPhone">
+                      Focal Teacher Phone
+                    </FieldLabel>
                     <Input
-                      id="form-phone"
+                      id="focalTeacherPhone"
+                      name="focalTeacherPhone"
                       type="tel"
                       placeholder="+26871234567"
+                      value={focalTeacherPhone}
+                      onChange={(event) =>
+                        setFocalTeacherPhone(event.target.value)
+                      }
                     />
+                    {state.fieldErrors?.focalTeacherPhone && (
+                      <p className="text-xs text-destructive">
+                        {state.fieldErrors.focalTeacherPhone}
+                      </p>
+                    )}
                   </Field>
                 </FieldGroup>
+
                 <Button
                   type="submit"
-                  size={"lg"}
+                  size="lg"
                   className="mt-6 w-full"
-                  onClick={handleSubmit}
+                  disabled={isPending}
                 >
-                  Submit For Approval
+                  {isPending ? "Submitting..." : "Submit For Approval"}
                 </Button>
               </form>
             </div>

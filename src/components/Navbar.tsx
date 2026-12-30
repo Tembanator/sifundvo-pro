@@ -1,18 +1,34 @@
 "use client";
 
-import { ArrowRight, BookOpen, Menu, Moon, Sun, X } from "lucide-react";
-import React, { useState } from "react";
+import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import React, { useState, useTransition } from "react";
+import Link from "next/link";
 import BrandLogo from "./BrandLogo";
 import { ModeToggle } from "./ModeToggle";
-import Link from "next/link";
+import { signOutAction } from "@/app/actions/auth";
+import { authClient } from "@/lib/auth-client";
 
-function Navbar() {
+type NavbarProps = {
+  isAuthenticated?: boolean;
+  dashboardHref?: string;
+};
+
+function Navbar({
+  isAuthenticated: isAuthenticatedProp,
+  dashboardHref = "/teacher/dashboard",
+}: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const { data: session, isPending: isSessionLoading } =
+    authClient.useSession();
 
-  const toggleTheme = () => {
-    setIsDark(!isDark);
-    document.documentElement.classList.toggle("dark");
+  const isAuthenticated = isAuthenticatedProp ?? Boolean(session?.user);
+
+  const handleLogout = () => {
+    setMobileMenuOpen(false);
+    startTransition(async () => {
+      await signOutAction();
+    });
   };
 
   return (
@@ -20,6 +36,7 @@ function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <BrandLogo />
+
         {/* Desktop Nav Links */}
         <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
           <Link
@@ -45,27 +62,53 @@ function Navbar() {
         {/* Actions */}
         <div className="hidden md:flex items-center gap-3">
           <ModeToggle />
-          <Link
-            href="/login"
-            className="px-4 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-95 transition-opacity"
-          >
-            Get Started
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+
+          {!isSessionLoading && isAuthenticated ? (
+            <>
+              <Link
+                href={dashboardHref}
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-95 transition-opacity"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isPending}
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+              >
+                <LogOut className="h-4 w-4" />
+                {isPending ? "Logging out..." : "Log out"}
+              </button>
+            </>
+          ) : !isSessionLoading ? (
+            <>
+              <Link
+                href="/login"
+                className="px-4 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-95 transition-opacity"
+              >
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </>
+          ) : null}
         </div>
 
         {/* Mobile Menu Toggle */}
         <div className="flex md:hidden items-center gap-2">
           <ModeToggle />
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground"
+            aria-label="Toggle menu"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" />
@@ -100,19 +143,46 @@ function Navbar() {
           >
             Eswatini Grading
           </Link>
+
           <div className="pt-2 border-t border-border flex flex-col gap-2">
-            <Link
-              href="/login"
-              className="w-full text-center rounded-md border border-border bg-background py-2 text-sm font-medium"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/register"
-              className="w-full text-center rounded-md bg-primary py-2 text-sm font-semibold text-primary-foreground"
-            >
-              Get Started
-            </Link>
+            {!isSessionLoading && isAuthenticated ? (
+              <>
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-primary py-2 text-sm font-semibold text-primary-foreground"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isPending}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-background py-2 text-sm font-medium text-destructive hover:bg-muted transition-colors disabled:opacity-50"
+                >
+                  <LogOut className="h-4 w-4" />
+                  {isPending ? "Logging out..." : "Log out"}
+                </button>
+              </>
+            ) : !isSessionLoading ? (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-center rounded-md border border-border bg-background py-2 text-sm font-medium"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-center rounded-md bg-primary py-2 text-sm font-semibold text-primary-foreground"
+                >
+                  Get Started
+                </Link>
+              </>
+            ) : null}
           </div>
         </div>
       )}
