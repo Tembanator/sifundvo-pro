@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import {
   Building2,
+  CalendarCheck,
   Upload,
   Stamp,
   PenTool,
@@ -27,14 +28,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { updateSchoolCurrentAcademicYearAction } from "@/app/actions/schools";
 
 type AssetUploadState = {
   file: File | null;
   previewUrl: string | null;
 };
 
-export default function SchoolSettingsPage() {
+type SchoolSettingsPageProps = {
+  initialCurrentAcademicYear?: string;
+  academicYearOptions?: string[];
+};
+
+const DEFAULT_ACADEMIC_YEARS = ["2025", "2026", "2027"];
+
+export default function SchoolSettingsPage({
+  initialCurrentAcademicYear = "2026",
+  academicYearOptions = DEFAULT_ACADEMIC_YEARS,
+}: SchoolSettingsPageProps) {
   const [savedNotice, setSavedNotice] = useState(false);
+
+  // Separate state & save flow for Current Academic Year
+  const [currentAcademicYear, setCurrentAcademicYear] = useState(
+    initialCurrentAcademicYear,
+  );
+  const [yearSavedNotice, setYearSavedNotice] = useState<string | null>(null);
+  const [yearError, setYearError] = useState<string | null>(null);
+  const [isSavingYear, startYearTransition] = useTransition();
 
   // School Identity
   const [schoolName, setSchoolName] = useState("Mater Dolorosa High School");
@@ -62,6 +82,10 @@ export default function SchoolSettingsPage() {
       file: null,
       previewUrl: null,
     });
+
+  useEffect(() => {
+    setCurrentAcademicYear(initialCurrentAcademicYear);
+  }, [initialCurrentAcademicYear]);
 
   useEffect(() => {
     return () => {
@@ -105,12 +129,36 @@ export default function SchoolSettingsPage() {
     setter({ file: null, previewUrl: null });
   };
 
+  const handleSaveAcademicYear = () => {
+    setYearError(null);
+    setYearSavedNotice(null);
+
+    startYearTransition(async () => {
+      const result =
+        await updateSchoolCurrentAcademicYearAction(currentAcademicYear);
+      if (!result.ok) {
+        setYearError(result.error ?? "Failed to update academic year.");
+        return;
+      }
+      setYearSavedNotice(
+        `Current academic year set to ${result.academicYear ?? currentAcademicYear}.`,
+      );
+      window.setTimeout(() => {
+        setYearSavedNotice(null);
+      }, 3500);
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Ready for Zod validation + multipart/form-data upload or Server Action
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3500);
   };
+
+  const yearChoices = academicYearOptions.includes(currentAcademicYear)
+    ? academicYearOptions
+    : [currentAcademicYear, ...academicYearOptions];
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-6">
@@ -124,7 +172,8 @@ export default function SchoolSettingsPage() {
             School Settings
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage school identity and upload official report card assets.
+            Manage school identity, current academic year, and official report
+            card assets.
           </p>
         </div>
 
@@ -136,10 +185,77 @@ export default function SchoolSettingsPage() {
             </Badge>
           )}
           <Badge variant="outline" className="font-mono text-xs">
+            Current Year: {currentAcademicYear}
+          </Badge>
+          <Badge variant="outline" className="font-mono text-xs">
             Focal Teacher
           </Badge>
         </div>
       </div>
+
+      {/* Standalone Section: Current Academic Year (outside the main form) */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <CalendarCheck className="h-4 w-4 text-primary" />
+            Current Academic Year
+          </CardTitle>
+          <CardDescription>
+            Controls which academic year is active across terms and reporting.
+            Saved independently from school identity and assets.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="w-full sm:max-w-xs space-y-1.5">
+            <label
+              htmlFor="currentAcademicYear"
+              className="text-sm font-medium"
+            >
+              Active Academic Year
+            </label>
+            <Select
+              value={currentAcademicYear}
+              onValueChange={(value) => {
+                if (value) {
+                  setCurrentAcademicYear(value);
+                  setYearError(null);
+                }
+              }}
+            >
+              <SelectTrigger id="currentAcademicYear" className="w-full">
+                <SelectValue placeholder="Select academic year" />
+              </SelectTrigger>
+              <SelectContent>
+                {yearChoices.map((yr) => (
+                  <SelectItem key={yr} value={yr}>
+                    {yr}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {yearError && (
+              <p className="text-xs font-medium text-destructive">
+                {yearError}
+              </p>
+            )}
+            {yearSavedNotice && (
+              <p className="text-xs font-medium text-primary">
+                {yearSavedNotice}
+              </p>
+            )}
+          </div>
+
+          <Button
+            type="button"
+            disabled={isSavingYear}
+            onClick={handleSaveAcademicYear}
+            className="gap-2"
+          >
+            <Save className="h-4 w-4" />
+            {isSavingYear ? "Updating Year..." : "Save Academic Year"}
+          </Button>
+        </CardContent>
+      </Card>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* 1. School Identity */}

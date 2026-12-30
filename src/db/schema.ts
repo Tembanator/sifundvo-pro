@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { relations } from "drizzle-orm/_relations";
 import {
   pgTable,
@@ -7,6 +8,8 @@ import {
   index,
   pgEnum,
   type AnyPgColumn,
+  date,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
@@ -125,6 +128,9 @@ export const schools = pgTable(
     email: text("email"),
     postalAddress: text("postal_address"),
     motto: text("motto"),
+    currentAcademicYear: text("current_academic_year")
+      .notNull()
+      .default("2026"),
     headteacherName: text("headteacher_name").notNull(),
 
     letterheadUrl: text("letterhead_url"),
@@ -247,3 +253,32 @@ export const schema = {
   schoolsRelations,
   appUsersRelations,
 };
+
+//TERMS
+
+export const schoolTerms = pgTable(
+  "terms",
+  {
+    id: text("id").primaryKey(),
+    schoolId: text("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    academicYear: text("academic_year").notNull().default("2026"),
+    name: text("name").notNull(),
+    openingDate: date("opening_date").notNull(),
+    closingDate: date("closing_date").notNull(),
+    isCurrent: boolean("is_current").notNull().default(false),
+    isFinalTerm: boolean("is_final_term").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    index("terms_school_year_idx").on(t.schoolId, t.academicYear),
+    uniqueIndex("terms_single_current_per_year_idx")
+      .on(t.schoolId, t.academicYear)
+      .where(sql`${t.isCurrent} = true`),
+    uniqueIndex("terms_single_final_per_year_idx")
+      .on(t.schoolId, t.academicYear)
+      .where(sql`${t.isFinalTerm} = true`),
+  ],
+);

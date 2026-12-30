@@ -10,6 +10,7 @@ import {
   type RegisterSchoolState,
 } from "@/lib/validations/schools";
 import { requireAuthorizedAppUser } from "@/lib/current-app-user";
+import z from "zod";
 
 const REGION_MAP = {
   hhohho: "Hhohho",
@@ -311,6 +312,54 @@ export async function updateSchoolStatusAction(
         error instanceof Error
           ? error.message
           : "Failed to update school status.",
+    };
+  }
+}
+
+const academicYearSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}(-\d{4})?$/, "Academic year must be e.g. 2026 or 2026-2027.");
+
+async function getAuthorizedSchoolId(): Promise<string> {
+  const { appUser } = await requireAuthorizedAppUser("school");
+  if (!appUser.schoolId) {
+    throw new Error("Your account is not linked to a school.");
+  }
+  return appUser.schoolId;
+}
+
+export async function updateSchoolCurrentAcademicYearAction(
+  nextAcademicYear: string,
+) {
+  const schoolId = await getAuthorizedSchoolId();
+  const parsed = academicYearSchema.safeParse(nextAcademicYear);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? "Invalid academic year.",
+    };
+  }
+
+  try {
+    await db
+      .update(schools)
+      .set({
+        currentAcademicYear: parsed.data,
+        updatedAt: new Date(),
+      })
+      .where(eq(schools.id, schoolId));
+
+    revalidatePath("/teacher/school-settings");
+    revalidatePath("/teacher/terms-settings");
+    return { ok: true as const, academicYear: parsed.data };
+  } catch (err) {
+    return {
+      ok: false as const,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to update current academic year.",
     };
   }
 }
