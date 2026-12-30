@@ -1,0 +1,333 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cf863646-3099-4c1d-80b4-58f1cbb36c0c",
+  "prevIds": [
+    "61d6d0ed-e434-4de8-8939-6e8a85473297"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "curriculum_type"
+      ],
+      "writes": [
+        "s|enum|public.curriculum_type",
+        "n|enum|public.curriculum_type",
+        "e|enum|public.curriculum_type",
+        "n|type|public.curriculum_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "classes"
+      ],
+      "writes": [
+        "s|tbl|public.classes",
+        "n|tbl|public.classes",
+        "e|tbl|public.classes",
+        "n|rel|public.classes",
+        "n|type|public.classes",
+        "n|rel|public.classes_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.curriculum_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "classes",
+        "classes_school_idx"
+      ],
+      "writes": [
+        "s|idx|public.classes_school_idx",
+        "n|idx|public.classes_school_idx",
+        "e|idx|public.classes_school_idx",
+        "n|rel|public.classes_school_idx"
+      ],
+      "reads": [
+        "n|tbl|public.classes",
+        "n|sch|public",
+        "n|col|public.classes.school_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "classes",
+        "classes_school_name_idx"
+      ],
+      "writes": [
+        "s|idx|public.classes_school_name_idx",
+        "n|idx|public.classes_school_name_idx",
+        "e|idx|public.classes_school_name_idx",
+        "n|rel|public.classes_school_name_idx"
+      ],
+      "reads": [
+        "n|tbl|public.classes",
+        "n|sch|public",
+        "n|col|public.classes.school_id",
+        "n|col|public.classes.name"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "classes"
+      ],
+      "writes": [
+        "s|fk|public.classes.classes_school_id_schools_id_fkey",
+        "n|fk|public.classes.classes_school_id_schools_id_fkey",
+        "e|fk|public.classes.classes_school_id_schools_id_fkey",
+        "n|con|public.classes.classes_school_id_schools_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.classes",
+        "n|sch|public",
+        "n|tbl|public.schools",
+        "n|sch|public",
+        "n|col|public.classes.school_id",
+        "n|col|public.schools.id",
+        "e|uniqueness|public.schools.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "classes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "curriculum_type",
+        "values": [
+          "CBE",
+          "OBE"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "school_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "curriculum",
+        "type": "curriculum_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'CBE'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "streams_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "classes_school_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "school_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "classes_school_name_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "school_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "classes_school_id_schools_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "school_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "schools",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "classes",
+        "name": "classes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

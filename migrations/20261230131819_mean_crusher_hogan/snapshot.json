@@ -1,0 +1,303 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "61d6d0ed-e434-4de8-8939-6e8a85473297",
+  "prevIds": [
+    "3f4b689a-e67d-4fc5-a2d1-9fd3fea9d36f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "assessments"
+      ],
+      "writes": [
+        "s|tbl|public.assessments",
+        "n|tbl|public.assessments",
+        "e|tbl|public.assessments",
+        "n|rel|public.assessments",
+        "n|type|public.assessments",
+        "n|rel|public.assessments_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "assessments",
+        "assessments_school_year_idx"
+      ],
+      "writes": [
+        "s|idx|public.assessments_school_year_idx",
+        "n|idx|public.assessments_school_year_idx",
+        "e|idx|public.assessments_school_year_idx",
+        "n|rel|public.assessments_school_year_idx"
+      ],
+      "reads": [
+        "n|tbl|public.assessments",
+        "n|sch|public",
+        "n|col|public.assessments.school_id",
+        "n|col|public.assessments.academic_year"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "assessments",
+        "assessments_school_year_name_idx"
+      ],
+      "writes": [
+        "s|idx|public.assessments_school_year_name_idx",
+        "n|idx|public.assessments_school_year_name_idx",
+        "e|idx|public.assessments_school_year_name_idx",
+        "n|rel|public.assessments_school_year_name_idx"
+      ],
+      "reads": [
+        "n|tbl|public.assessments",
+        "n|sch|public",
+        "n|col|public.assessments.school_id",
+        "n|col|public.assessments.academic_year",
+        "n|col|public.assessments.name"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "assessments"
+      ],
+      "writes": [
+        "s|fk|public.assessments.assessments_school_id_schools_id_fkey",
+        "n|fk|public.assessments.assessments_school_id_schools_id_fkey",
+        "e|fk|public.assessments.assessments_school_id_schools_id_fkey",
+        "n|con|public.assessments.assessments_school_id_schools_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.assessments",
+        "n|sch|public",
+        "n|tbl|public.schools",
+        "n|sch|public",
+        "n|col|public.assessments.school_id",
+        "n|col|public.schools.id",
+        "e|uniqueness|public.schools.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "assessments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "school_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "academic_year",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'2026'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "assessments_school_year_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "school_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "academic_year",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "assessments_school_year_name_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "school_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "academic_year",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "assessments_school_id_schools_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "school_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "schools",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assessments",
+        "name": "assessments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

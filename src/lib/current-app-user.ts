@@ -8,21 +8,33 @@ import {
 } from "@/db/queries/app-users";
 
 export async function requireAuthorizedAppUser(requiredType?: AllowedUserType) {
-  await connection();
+  let session: Awaited<ReturnType<typeof auth.api.getSession>> = null;
+  let check: Awaited<ReturnType<typeof verifyAndLinkAppUser>> | null = null;
 
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  try {
+    await connection();
 
-  if (!session?.user) {
+    session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session?.user?.id || !session?.user?.email) {
+      session = null;
+    } else {
+      check = await verifyAndLinkAppUser({
+        authUserId: session.user.id,
+        email: session.user.email,
+        fullName: session.user.name,
+      });
+    }
+  } catch (error) {
+    console.error("[requireAuthorizedAppUser] Auth/verification error:", error);
     redirect("/login");
   }
 
-  const check = await verifyAndLinkAppUser({
-    authUserId: session.user.id,
-    email: session.user.email,
-    fullName: session.user.name,
-  });
+  if (!session?.user || !check) {
+    redirect("/login");
+  }
 
   if (!check.ok) {
     redirect("/login");

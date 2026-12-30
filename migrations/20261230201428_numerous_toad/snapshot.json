@@ -1,0 +1,83 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0c8c0dab-3beb-46d4-b528-4a48e15c822b",
+  "prevIds": [
+    "cf863646-3099-4c1d-80b4-58f1cbb36c0c"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_users",
+        "app_users_class_stream_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_users_class_stream_idx",
+        "n|idx|public.app_users_class_stream_idx",
+        "e|idx|public.app_users_class_stream_idx",
+        "n|rel|public.app_users_class_stream_idx"
+      ],
+      "reads": [
+        "e|tbl|public.app_users",
+        "n|sch|public",
+        "e|col|public.app_users.assigned_class",
+        "e|col|public.app_users.assigned_stream"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "app_users",
+        "assigned_class"
+      ],
+      "writes": [
+        "s|col|public.app_users.assigned_class",
+        "n|col|public.app_users.assigned_class",
+        "e|col|public.app_users.assigned_class"
+      ],
+      "reads": [
+        "n|tbl|public.app_users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "app_users",
+        "assigned_stream"
+      ],
+      "writes": [
+        "s|col|public.app_users.assigned_stream",
+        "n|col|public.app_users.assigned_stream",
+        "e|col|public.app_users.assigned_stream"
+      ],
+      "reads": [
+        "n|tbl|public.app_users",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"app_users\",\"assigned_class\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"app_users\",\"assigned_stream\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"app_users_class_stream_idx\"]"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { relations } from "drizzle-orm/_relations";
 import {
   pgTable,
   text,
+  integer,
   timestamp,
   boolean,
   index,
@@ -178,9 +179,6 @@ export const appUsers = pgTable(
       onDelete: "cascade",
     }),
 
-    assignedClass: text("assigned_class"),
-    assignedStream: text("assigned_stream"),
-
     phone: text("phone"),
     preUploadedByEmail: text("pre_uploaded_by_email"),
     activatedAt: timestamp("activated_at", { withTimezone: true }),
@@ -198,63 +196,15 @@ export const appUsers = pgTable(
     index("app_users_user_type_idx").on(table.userType),
     index("app_users_role_idx").on(table.role),
     index("app_users_status_idx").on(table.status),
-    index("app_users_class_stream_idx").on(
-      table.assignedClass,
-      table.assignedStream,
-    ),
   ],
 );
-
-export const userRelations = relations(user, ({ many }) => ({
-  sessions: many(session),
-  accounts: many(account),
-}));
-
-export const sessionRelations = relations(session, ({ one }) => ({
-  user: one(user, {
-    fields: [session.userId],
-    references: [user.id],
-  }),
-}));
-
-export const accountRelations = relations(account, ({ one }) => ({
-  user: one(user, {
-    fields: [account.userId],
-    references: [user.id],
-  }),
-}));
-
-export const schoolsRelations = relations(schools, ({ many }) => ({
-  users: many(appUsers),
-}));
-
-export const appUsersRelations = relations(appUsers, ({ one }) => ({
-  school: one(schools, {
-    fields: [appUsers.schoolId],
-    references: [schools.id],
-  }),
-}));
 
 export type AppUser = typeof appUsers.$inferSelect;
 export type NewAppUser = typeof appUsers.$inferInsert;
 export type School = typeof schools.$inferSelect;
 export type NewSchool = typeof schools.$inferInsert;
 
-export const schema = {
-  user,
-  session,
-  account,
-  verification,
-  schools,
-  appUsers,
-  userRelations,
-  sessionRelations,
-  accountRelations,
-  schoolsRelations,
-  appUsersRelations,
-};
-
-//TERMS
+// TERMS
 
 export const schoolTerms = pgTable(
   "terms",
@@ -282,3 +232,124 @@ export const schoolTerms = pgTable(
       .where(sql`${t.isFinalTerm} = true`),
   ],
 );
+
+// ASSESSMENTS
+
+export const assessments = pgTable(
+  "assessments",
+  {
+    id: text("id").primaryKey(),
+    schoolId: text("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    academicYear: text("academic_year").notNull().default("2026"),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    index("assessments_school_year_idx").on(t.schoolId, t.academicYear),
+    uniqueIndex("assessments_school_year_name_idx").on(
+      t.schoolId,
+      t.academicYear,
+      t.name,
+    ),
+  ],
+);
+
+export const curriculumTypeEnum = pgEnum("curriculum_type", ["CBE", "OBE"]);
+
+// CLASSES
+
+export const classes = pgTable(
+  "classes",
+  {
+    id: text("id").primaryKey(),
+    schoolId: text("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    curriculum: curriculumTypeEnum("curriculum").notNull().default("CBE"),
+    streamsCount: integer("streams_count").notNull().default(1),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    index("classes_school_idx").on(t.schoolId),
+    uniqueIndex("classes_school_name_idx").on(t.schoolId, t.name),
+  ],
+);
+
+export const classesRelations = relations(classes, ({ one }) => ({
+  school: one(schools, {
+    fields: [classes.schoolId],
+    references: [schools.id],
+  }),
+}));
+
+export const userRelations = relations(user, ({ many }) => ({
+  sessions: many(session),
+  accounts: many(account),
+}));
+
+export const sessionRelations = relations(session, ({ one }) => ({
+  user: one(user, {
+    fields: [session.userId],
+    references: [user.id],
+  }),
+}));
+
+export const accountRelations = relations(account, ({ one }) => ({
+  user: one(user, {
+    fields: [account.userId],
+    references: [user.id],
+  }),
+}));
+
+export const schoolsRelations = relations(schools, ({ many }) => ({
+  users: many(appUsers),
+  terms: many(schoolTerms),
+  assessments: many(assessments),
+  classes: many(classes),
+}));
+
+export const appUsersRelations = relations(appUsers, ({ one }) => ({
+  school: one(schools, {
+    fields: [appUsers.schoolId],
+    references: [schools.id],
+  }),
+}));
+
+export const schoolTermsRelations = relations(schoolTerms, ({ one }) => ({
+  school: one(schools, {
+    fields: [schoolTerms.schoolId],
+    references: [schools.id],
+  }),
+}));
+
+export const assessmentsRelations = relations(assessments, ({ one }) => ({
+  school: one(schools, {
+    fields: [assessments.schoolId],
+    references: [schools.id],
+  }),
+}));
+
+export const schema = {
+  user,
+  session,
+  account,
+  verification,
+  schools,
+  appUsers,
+  classes,
+  userRelations,
+  sessionRelations,
+  accountRelations,
+  schoolsRelations,
+  appUsersRelations,
+  classesRelations,
+  schoolTermsRelations,
+  assessmentsRelations,
+  schoolTerms,
+  assessments,
+};
